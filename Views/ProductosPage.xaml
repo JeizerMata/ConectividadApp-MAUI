@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ConectividadApp.ViewModels"
+             xmlns:models="clr-namespace:ConectividadApp.Models"
+             x:Class="ConectividadApp.Views.ProductosPage"
+             x:DataType="vm:ProductosViewModel"
+             Title="Productos">
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        <!-- Banner Sin Conexión -->
+        <Border BackgroundColor="#D32F2F" Padding="10" IsVisible="{Binding SinConexion}"
+                StrokeThickness="0">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <Label Text="⚠️" FontSize="16" VerticalOptions="Center" TextColor="White" />
+                <Label Text="Sin conexión a internet" TextColor="White" FontAttributes="Bold"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Panel de Error con Reintentar -->
+        <Border Grid.Row="1" BackgroundColor="#FFF3E0" Padding="15" Margin="10,5"
+                StrokeShape="RoundRectangle 8" Stroke="#FF9800"
+                IsVisible="{Binding HayError}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding MensajeError}" TextColor="#E65100" FontSize="14" />
+                <Button Text="🔄 Reintentar" BackgroundColor="#FF9800" TextColor="White"
+                        Command="{Binding CargarProductosCommand}" HorizontalOptions="Center"
+                        CornerRadius="20" Padding="20,8" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Lista de Productos -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding EstaCargando}"
+                     Command="{Binding CargarProductosCommand}">
+            <CollectionView ItemsSource="{Binding Productos}">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="10"
+                                         Padding="20">
+                        <Label Text="📦" FontSize="48" HorizontalOptions="Center" />
+                        <Label Text="No hay productos cargados" FontSize="16" TextColor="Gray"
+                               HorizontalOptions="Center" />
+                        <Button Text="Cargar Productos" Command="{Binding CargarProductosCommand}"
+                                BackgroundColor="#512BD4" TextColor="White" CornerRadius="20" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Producto">
+                        <Border Margin="10,4" Padding="10" StrokeShape="RoundRectangle 8" Stroke="#E0E0E0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProductosViewModel}}, Path=VerDetalleCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="70, *" ColumnSpacing="10">
+                                <Border WidthRequest="60" HeightRequest="60"
+                                        StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                                        BackgroundColor="#F5F5F5">
+                                    <Image Source="{Binding Imagen}" Aspect="AspectFit"
+                                           WidthRequest="55" HeightRequest="55" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Titulo}" FontSize="15" FontAttributes="Bold"
+                                           LineBreakMode="TailTruncation" MaxLines="1" />
+                                    <Label Text="{Binding Categoria}" FontSize="12" TextColor="Gray" />
+                                    <HorizontalStackLayout Spacing="10">
+                                        <Label Text="{Binding PrecioFormateado}" FontSize="14"
+                                               TextColor="#512BD4" FontAttributes="Bold" />
+                                        <Label Text="{Binding Rating, StringFormat='⭐ {0:F1}'}"
+                                               FontSize="12" TextColor="#FF9800" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ConectividadApp.ViewModels"
+             x:Class="ConectividadApp.Views.DetallePage"
+             x:DataType="vm:DetalleViewModel"
+             Title="Detalle del Producto">
+
+    <Grid RowDefinitions="Auto, *">
+        <!-- Error con Reintentar -->
+        <Border BackgroundColor="#FFF3E0" Padding="15" Margin="10,5"
+                StrokeShape="RoundRectangle 8" Stroke="#FF9800"
+                IsVisible="{Binding HayError}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding MensajeError}" TextColor="#E65100" FontSize="14" />
+                <Button Text="🔄 Reintentar" BackgroundColor="#FF9800" TextColor="White"
+                        Command="{Binding CargarDetalleCommand}" HorizontalOptions="Center"
+                        CornerRadius="20" Padding="20,8" />
+            </VerticalStackLayout>
+        </Border>
+
+        <ScrollView Grid.Row="1" Padding="15">
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding Producto, Converter={StaticResource IsNotNullConverter}}">
+                <Border HeightRequest="250" StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                        BackgroundColor="#F5F5F5">
+                    <Image Source="{Binding Producto.Imagen}" Aspect="AspectFit" />
+                </Border>
+
+                <Label Text="{Binding Producto.Titulo}" FontSize="22" FontAttributes="Bold" />
+
+                <HorizontalStackLayout Spacing="15">
+                    <Label Text="{Binding Producto.PrecioFormateado}" FontSize="20"
+                           TextColor="#512BD4" FontAttributes="Bold" />
+                    <Label Text="{Binding Producto.Rating, StringFormat='⭐ {0:F1}'}"
+                           FontSize="16" TextColor="#FF9800" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Border BackgroundColor="#E8E0F0" Padding="8,4" StrokeShape="RoundRectangle 12"
+                        StrokeThickness="0" HorizontalOptions="Start">
+                    <Label Text="{Binding Producto.Categoria}" FontSize="13" TextColor="#512BD4" />
+                </Border>
+
+                <Label Text="Descripción" FontSize="16" FontAttributes="Bold" Margin="0,8,0,0" />
+                <Label Text="{Binding Producto.Descripcion}" FontSize="14" TextColor="#555" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding EstaCargando}"
+                           IsVisible="{Binding EstaCargando}" VerticalOptions="Center"
+                           HorizontalOptions="Center" Color="#512BD4" />
+    </Grid>
+</ContentPage>
